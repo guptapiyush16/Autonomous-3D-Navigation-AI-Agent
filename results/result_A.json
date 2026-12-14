@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "scene_id": "B",
+  "scene_id": "A",
   "request": "Find three routes and recommend the shortest.",
   "status": "ok",
   "preference": "shortest",
@@ -15,12 +15,11 @@
       5.0,
       2.0
     ],
-    "max_altitude": 4.0,
+    "max_altitude": 9.0,
     "max_distance": 30.0,
     "clearance": 0.5,
     "obstacle_ids": [
-      "O1",
-      "O2"
+      "O1"
     ]
   },
   "routes": [
@@ -35,12 +34,12 @@
         ],
         [
           4.0,
-          7.75,
+          2.25,
           2.0
         ],
         [
           6.5,
-          7.5,
+          2.5,
           2.0
         ],
         [
@@ -72,12 +71,12 @@
         ],
         [
           4.0,
-          7.75,
+          2.25,
           0.0
         ],
         [
           6.5,
-          7.5,
+          2.5,
           0.0
         ],
         [
@@ -108,14 +107,9 @@
           2.0
         ],
         [
-          4.0,
-          7.75,
-          4.0
-        ],
-        [
           6.5,
-          7.5,
-          4.0
+          5.0,
+          9.0
         ],
         [
           9.0,
@@ -123,8 +117,8 @@
           2.0
         ]
       ],
-      "length_m": 11.109,
-      "min_clearance_m": 0.547,
+      "length_m": 16.335,
+      "min_clearance_m": 0.505,
       "validation": {
         "status": "valid",
         "checks": {
@@ -139,5 +133,5 @@
   "recommended_route_id": "R1",
   "attempts": 1,
   "max_attempts": 12,
-  "explanation": "R1 is the shortest of 3 distinct validated routes: R1: 10.118 m, min clearance 0.547 m; R2: 11.109 m, min clearance 0.547 m; R3: 11.109 m, min clearance 0.547 m. Preference: shortest. Agent rationale: Selected the shortest route with a length of 10.118 meters, followed by two routes with a length of 11.109 meters."
+  "explanation": "R1 is the shortest of 3 distinct validated routes: R1: 10.118 m, min clearance 0.547 m; R2: 11.109 m, min clearance 0.547 m; R3: 16.335 m, min clearance 0.505 m. Preference: shortest. Agent rationale: Selected the shortest route among the valid options to minimize travel distance."
 }
