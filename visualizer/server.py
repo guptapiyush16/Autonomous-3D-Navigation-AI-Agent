@@ -43,7 +43,9 @@ async def index():
 
 @app.post("/notify")
 async def notify(request: Request):
-    """Receive notification from CLI that a new result is available."""
+    """Receive notification from CLI that a new result is available.
+    CLI can optionally include full scene constraints (with obstacles) in 'constraints_applied'.
+    """
     global latest_result, latest_result_path
     data = await request.json()
     result_path = data.get("result_path")
@@ -58,6 +60,15 @@ async def notify(request: Request):
         content = path.read_text(encoding="utf-8")
         latest_result = json.loads(content)
         latest_result_path = str(path)
+        
+        # If constraints_applied doesn't have full obstacles, try to enrich from scene file
+        if latest_result.get("constraints_applied") and "obstacles" not in latest_result["constraints_applied"]:
+            scene_id = latest_result.get("scene_id")
+            if scene_id:
+                scene_data = await load_scene_file_internal(scene_id)
+                if scene_data and scene_data.get("obstacles"):
+                    latest_result["constraints_applied"]["obstacles"] = scene_data["obstacles"]
+        
     except json.JSONDecodeError as e:
         raise HTTPException(status_code=400, detail=f"Invalid JSON: {e}")
     
@@ -69,6 +80,25 @@ async def notify(request: Request):
             pass
     
     return {"status": "ok", "result_path": latest_result_path}
+
+
+async def load_scene_file_internal(scene_id: str):
+    """Load scene file from datasets."""
+    possible_paths = [
+        Path("datasets") / f"case_{scene_id.lower()}.json",
+        Path("datasets") / f"case_{scene_id}.json",
+        Path("../datasets") / f"case_{scene_id.lower()}.json",
+        Path("../datasets") / f"case_{scene_id}.json",
+    ]
+    
+    for path in possible_paths:
+        if path.exists():
+            try:
+                content = path.read_text(encoding="utf-8")
+                return json.loads(content)
+            except json.JSONDecodeError:
+                pass
+    return None
 
 
 @app.get("/api/result")

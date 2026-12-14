@@ -21,6 +21,34 @@
     "obstacle_ids": [
       "O1",
       "O2"
+    ],
+    "obstacles": [
+      {
+        "id": "O1",
+        "min": [
+          4.0,
+          3.0,
+          0.0
+        ],
+        "max": [
+          6.0,
+          7.0,
+          5.0
+        ]
+      },
+      {
+        "id": "O2",
+        "min": [
+          4.0,
+          0.0,
+          0.0
+        ],
+        "max": [
+          6.0,
+          2.0,
+          9.0
+        ]
+      }
     ]
   },
   "routes": [
@@ -159,7 +187,7 @@
   "recommended_route_id": "R1",
   "attempts": 1,
   "max_attempts": 12,
-  "explanation": "R1 is the highest-clearance of 3 distinct validated routes: R1: 18.000 m, min clearance 3.000 m; R2: 16.864 m, min clearance 2.848 m; R3: 16.864 m, min clearance 2.848 m. Preference: clearance. Agent rationale: The route c1_19 has the greatest clearance of 3.0 meters among the feasible routes, meeting the user's request.",
+  "explanation": "R1 is the highest-clearance of 3 distinct validated routes: R1: 18.000 m, min clearance 3.000 m; R2: 16.864 m, min clearance 2.848 m; R3: 16.864 m, min clearance 2.848 m. Preference: clearance. Agent rationale: The route with the greatest clearance among the feasible routes is c1_19, which has a minimum clearance of 3.0 meters and a length of 18.0 meters. This route was selected based on the preference for maximum clearance.",
   "rejected_routes": [
     {
       "id": "c1_15",

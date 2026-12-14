@@ -105,6 +105,7 @@ class Constraints:
             "max_distance": self.max_distance,
             "clearance": self.clearance,
             "obstacle_ids": [obstacle.id for obstacle in self.obstacles],
+            "obstacles": [obstacle.as_dict() for obstacle in self.obstacles],
         }
 
     def to_state(self) -> dict[str, Any]:

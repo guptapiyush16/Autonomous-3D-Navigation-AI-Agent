@@ -16,7 +16,7 @@ from .config import Settings, load_settings
 from .events import EventLogger
 from .graph import build_graph
 from .llm import build_model
-from .models import ErrorInfo, MalformedInput, load_scene_file
+from .models import Constraints, ErrorInfo, MalformedInput, load_scene_file
 from .prompt import SYSTEM_PROMPT, initial_request_prompt
 from .result import write_error_file, write_result
 from .session import load_session, save_session, session_constraints
@@ -179,15 +179,28 @@ def main(argv: Sequence[str] | None = None) -> int:
             _print_summary({})
             return 0
         if session is not None:
-            constraints, preference = session_constraints(session)
-            active_scene_id = session.get("scene_id") or scene_id
-            if session.get("scene_path") and Path(session["scene_path"]) != scene_path:
+            session_scene_id = session.get("scene_id")
+            session_scene_path = session.get("scene_path")
+            
+            # Use session's scene_id as the active scene (trust session state over scene file)
+            # The session represents the user's current working context
+            if session_scene_id:
+                active_scene_id = session_scene_id
+                # Use session constraints (preserves all user changes including loaded obstacles, modified constraints)
+                constraints, preference = session_constraints(session)
+                logger.log("session_loaded", path=args.session, scene_id=active_scene_id, **constraints.applied())
+            else:
+                # No scene_id in session, fall back to scene file
+                constraints, preference = session_constraints(session)
+                active_scene_id = scene_id
+                logger.log("session_loaded", path=args.session, **constraints.applied())
+            
+            if session_scene_path and Path(session_scene_path) != scene_path:
                 logger.log(
                     "session_scene_mismatch",
-                    session_scene=session.get("scene_path"),
+                    session_scene=session_scene_path,
                     current_scene=str(scene_path),
                 )
-            logger.log("session_loaded", path=args.session, **constraints.applied())
 
     ctx = RunContext(
         settings=settings,

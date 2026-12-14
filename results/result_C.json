@@ -20,13 +20,28 @@
     "clearance": 0.5,
     "obstacle_ids": [
       "wall"
+    ],
+    "obstacles": [
+      {
+        "id": "wall",
+        "min": [
+          4.0,
+          0.0,
+          0.0
+        ],
+        "max": [
+          6.0,
+          10.0,
+          10.0
+        ]
+      }
     ]
   },
   "routes": [],
   "recommended_route_id": null,
   "attempts": 1,
   "max_attempts": 12,
-  "explanation": "Infeasible. Obstacle wall inflated by the required 0.5 m clearance spans the full yz-cross-section of the bounds (inflated x range 3.500..6.500) and separates start x=1.0 from goal x=9.0; no continuous route can cross it. Agent rationale: The route planning was attempted with the shortest strategy, but a deterministic proof was found that no route can exist due to the wall obstacle spanning the full yz-cross-section of the bounds, separating the start and goal points. This proof was generated after 1 planning attempt.",
+  "explanation": "Infeasible. Obstacle wall inflated by the required 0.5 m clearance spans the full yz-cross-section of the bounds (inflated x range 3.500..6.500) and separates start x=1.0 from goal x=9.0; no continuous route can cross it. Agent rationale: The route planning is infeasible due to the obstacle 'wall' which spans the full yz-cross-section and separates the start and goal points, even after inflating by the required clearance.",
   "shortfall": {
     "kind": "proven",
     "code": "WALL_SEPARATES_START_GOAL",

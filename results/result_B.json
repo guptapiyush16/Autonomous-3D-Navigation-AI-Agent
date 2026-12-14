@@ -21,6 +21,34 @@
     "obstacle_ids": [
       "O1",
       "O2"
+    ],
+    "obstacles": [
+      {
+        "id": "O1",
+        "min": [
+          4.0,
+          3.0,
+          0.0
+        ],
+        "max": [
+          6.0,
+          7.0,
+          5.0
+        ]
+      },
+      {
+        "id": "O2",
+        "min": [
+          4.0,
+          0.0,
+          0.0
+        ],
+        "max": [
+          6.0,
+          2.0,
+          9.0
+        ]
+      }
     ]
   },
   "routes": [
@@ -73,12 +101,12 @@
         [
           4.0,
           7.75,
-          0.0
+          4.0
         ],
         [
           6.5,
           7.5,
-          0.0
+          4.0
         ],
         [
           9.0,
@@ -110,12 +138,12 @@
         [
           4.0,
           7.75,
-          4.0
+          0.0
         ],
         [
           6.5,
           7.5,
-          4.0
+          0.0
         ],
         [
           9.0,
@@ -139,7 +167,7 @@
   "recommended_route_id": "R1",
   "attempts": 1,
   "max_attempts": 12,
-  "explanation": "R1 is the shortest of 3 distinct validated routes: R1: 10.118 m, min clearance 0.547 m; R2: 11.109 m, min clearance 0.547 m; R3: 11.109 m, min clearance 0.547 m. Preference: shortest. Agent rationale: Selected the shortest route due to its minimal length while maintaining the required clearance.",
+  "explanation": "R1 is the shortest of 3 distinct validated routes: R1: 10.118 m, min clearance 0.547 m; R2: 11.109 m, min clearance 0.547 m; R3: 11.109 m, min clearance 0.547 m. Preference: shortest. Agent rationale: Three distinct valid routes have been generated with the shortest preference. Route c1_0 has the shortest length of 10.118 meters, followed by routes c1_2 and c1_1 with lengths of 11.109 meters each. All routes meet the clearance requirement and are within the maximum altitude and distance constraints.",
   "rejected_routes": [
     {
       "id": "c1_12",

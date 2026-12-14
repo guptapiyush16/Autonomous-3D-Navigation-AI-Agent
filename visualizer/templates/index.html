@@ -397,11 +397,23 @@
             droneGroup.name = 'drone';
             scene.add(droneGroup);
 
-            // Grid
+            // Coordinate conversion: Assignment (X, Y, Z) -> Three.js (X, Z, Y)
+            // Assignment: Z is altitude (up), Three.js: Y is up
+            function toThreeCoords(pt) {
+                return new THREE.Vector3(pt[0], pt[2], pt[1]);
+            }
+            function toThreeCoordsVec3(v) {
+                return new THREE.Vector3(v.x, v.z, v.y);
+            }
+            function fromThreeCoords(v) {
+                return [v.x, v.z, v.y];
+            }
+
+            // Grid (on XZ plane, which is assignment's XY plane)
             const gridHelper = new THREE.GridHelper(20, 20, 0x2a2a2a, 0x1a1a1a);
             scene.add(gridHelper);
 
-            // Axes
+            // Axes: X=red, Y=green (altitude), Z=blue
             const axesHelper = new THREE.AxesHelper(12);
             scene.add(axesHelper);
 
@@ -455,15 +467,16 @@
 
         function createObstacleBox(obstacle) {
             const { id, min, max } = obstacle;
+            // Assignment: size[X, Y, Z] -> Three.js: [X, Z, Y]
             const size = [
                 max[0] - min[0],
-                max[1] - min[1],
-                max[2] - min[2]
+                max[2] - min[2],  // Z -> Y (altitude)
+                max[1] - min[1]   // Y -> Z
             ];
             const center = [
                 (min[0] + max[0]) / 2,
-                (min[1] + max[1]) / 2,
-                (min[2] + max[2]) / 2
+                (min[2] + max[2]) / 2,  // Z -> Y
+                (min[1] + max[1]) / 2   // Y -> Z
             ];
 
             const geometry = new THREE.BoxGeometry(size[0], size[1], size[2]);
@@ -518,15 +531,16 @@
 
             const min = bounds.min;
             const max = bounds.max;
+            // Assignment (X, Y, Z) -> Three.js (X, Z, Y)
             const size = [
                 max[0] - min[0],
-                max[1] - min[1],
-                max[2] - min[2]
+                max[2] - min[2],  // Z -> Y
+                max[1] - min[1]   // Y -> Z
             ];
             const center = [
                 (min[0] + max[0]) / 2,
-                (min[1] + max[1]) / 2,
-                (min[2] + max[2]) / 2
+                (min[2] + max[2]) / 2,  // Z -> Y
+                (min[1] + max[1]) / 2   // Y -> Z
             ];
 
             // Wireframe box
@@ -537,9 +551,9 @@
             wireframe.position.set(center[0], center[1], center[2]);
             boundsGroup.add(wireframe);
 
-            // Max altitude plane
+            // Max altitude plane (horizontal at Z=max_altitude in assignment -> Y=max_altitude in Three.js)
             if (constraints.max_altitude !== undefined) {
-                const planeGeometry = new THREE.PlaneGeometry(size[0], size[1]);
+                const planeGeometry = new THREE.PlaneGeometry(size[0], size[2]);  // X, Z
                 const planeMaterial = new THREE.MeshBasicMaterial({
                     color: 0x3b82f6,
                     transparent: true,
@@ -548,23 +562,23 @@
                     depthWrite: false,
                 });
                 const plane = new THREE.Mesh(planeGeometry, planeMaterial);
-                plane.position.set(center[0], center[1], constraints.max_altitude);
-                plane.rotation.x = -Math.PI / 2;
+                // Position at max_altitude (Y axis in Three.js)
+                plane.position.set(center[0], constraints.max_altitude, center[2]);
+                plane.rotation.x = -Math.PI / 2;  // Rotate to horizontal
                 boundsGroup.add(plane);
 
                 // Altitude label
                 const label = createTextLabel(`Max Altitude: ${constraints.max_altitude}m`);
-                label.position.set(center[0], center[1] + size[1] / 2 + 0.5, constraints.max_altitude);
+                label.position.set(center[0], constraints.max_altitude + 0.5, center[2]);
                 boundsGroup.add(label);
             }
         }
 
         function createRoute(waypoints, routeId, isRecommended) {
             const color = ROUTE_COLORS[routeId] || 0xffffff;
-            const points = waypoints.map(wp => new THREE.Vector3(wp[0], wp[1], wp[2]));
+            // Assignment (X, Y, Z) -> Three.js (X, Z, Y)
+            const points = waypoints.map(wp => new THREE.Vector3(wp[0], wp[2], wp[1]));
 
-            const curve = new THREE.CatmullRomCurve3(points);
-            const tubeGeometry = new THREE.TubeGeometry(curve, points.length * 8, 0.08, 8, false);
             const tubeMaterial = new THREE.MeshStandardMaterial({
                 color,
                 transparent: true,
@@ -574,9 +588,33 @@
                 emissive: new THREE.Color(color),
                 emissiveIntensity: isRecommended ? 0.3 : 0.1,
             });
-            const tube = new THREE.Mesh(tubeGeometry, tubeMaterial);
-            tube.castShadow = true;
-            tube.userData = { routeId };
+
+            // Create a tube for each straight segment between consecutive waypoints
+            const tubeGroup = new THREE.Group();
+            for (let i = 0; i < points.length - 1; i++) {
+                const p0 = points[i];
+                const p1 = points[i + 1];
+                
+                // Create a straight line segment as a thin cylinder
+                const length = p0.distanceTo(p1);
+                const cylinderGeometry = new THREE.CylinderGeometry(0.08, 0.08, length, 8, 1, false);
+                
+                // Position and orient the cylinder
+                const cylinder = new THREE.Mesh(cylinderGeometry, tubeMaterial);
+                cylinder.castShadow = true;
+                
+                // Position at midpoint
+                const mid = new THREE.Vector3().addVectors(p0, p1).multiplyScalar(0.5);
+                cylinder.position.copy(mid);
+                
+                // Orient cylinder to align with segment
+                const direction = new THREE.Vector3().subVectors(p1, p0).normalize();
+                const up = new THREE.Vector3(0, 1, 0);
+                const quaternion = new THREE.Quaternion().setFromUnitVectors(up, direction);
+                cylinder.quaternion.copy(quaternion);
+                
+                tubeGroup.add(cylinder);
+            }
 
             // Waypoint markers
             const markerGroup = new THREE.Group();
@@ -596,7 +634,7 @@
             });
 
             const routeGroup = new THREE.Group();
-            routeGroup.add(tube);
+            routeGroup.add(tubeGroup);
             routeGroup.add(markerGroup);
             routeGroup.userData = { routeId, isRecommended };
 
@@ -617,18 +655,19 @@
             body.castShadow = true;
             droneGroup.add(body);
 
-            // Rotors (4)
+            // Rotors (4) - Assignment Y -> Three.js Z, Assignment Z -> Three.js Y
             const rotorGeometry = new THREE.CylinderGeometry(0.25, 0.25, 0.02, 8);
             const rotorMaterial = new THREE.MeshStandardMaterial({
                 color: 0x334155,
                 transparent: true,
                 opacity: 0.6,
             });
+            // Rotor positions in Assignment coordinates [X, Y, Z] -> Three.js [X, Z, Y]
             const rotorPositions = [
-                [-0.2, 0.1, -0.2],
-                [0.2, 0.1, -0.2],
-                [-0.2, 0.1, 0.2],
-                [0.2, 0.1, 0.2],
+                [-0.2, -0.2, 0.1],
+                [0.2, -0.2, 0.1],
+                [-0.2, 0.2, 0.1],
+                [0.2, 0.2, 0.1],
             ];
             rotorPositions.forEach(pos => {
                 const rotor = new THREE.Mesh(rotorGeometry, rotorMaterial);
@@ -639,7 +678,8 @@
             // Position at start of recommended route
             if (routeWaypoints && routeWaypoints.length > 0) {
                 const start = routeWaypoints[0];
-                droneGroup.position.set(start[0], start[1] + 0.3, start[2]);
+                // Assignment (X, Y, Z) -> Three.js (X, Z, Y)
+                droneGroup.position.set(start[0], start[2], start[1] + 0.3);
             }
 
             // Animate rotors
@@ -687,18 +727,15 @@
                 createBounds(constraints);
             }
 
-            // Load and create obstacles from scene file
-            if (result.scene_id) {
-                const sceneData = await loadSceneObstacles(result.scene_id);
-                if (sceneData && sceneData.obstacles) {
-                    sceneData.obstacles.forEach(obs => {
-                        const obstacleMesh = createObstacleBox(obs);
-                        obstaclesGroup.add(obstacleMesh);
-                    });
-                }
+            // Create obstacles from constraints_applied (which now includes full obstacle geometries)
+            if (constraints && constraints.obstacles) {
+                constraints.obstacles.forEach(obs => {
+                    const obstacleMesh = createObstacleBox(obs);
+                    obstaclesGroup.add(obstacleMesh);
+                });
             }
 
-            // Create routes
+            // Create routes - render exact straight segments between waypoints
             const routes = result.routes || [];
             const recommendedId = result.recommended_route_id;
 
