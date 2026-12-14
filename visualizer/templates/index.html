@@ -470,7 +470,7 @@
             const material = new THREE.MeshStandardMaterial({
                 color: 0xef4444,
                 transparent: true,
-                opacity: 0.4,
+                opacity: 0.6,
                 metalness: 0.2,
                 roughness: 0.8,
             });
@@ -479,13 +479,6 @@
             mesh.castShadow = true;
             mesh.receiveShadow = true;
             mesh.userData = { obstacleId: id };
-
-            // Wireframe outline
-            const edges = new THREE.EdgesGeometry(geometry);
-            const lineMaterial = new THREE.LineBasicMaterial({ color: 0xdc2626, transparent: true, opacity: 0.8 });
-            const wireframe = new THREE.LineSegments(edges, lineMaterial);
-            wireframe.position.set(center[0], center[1], center[2]);
-            mesh.add(wireframe);
 
             // Label
             const label = createTextLabel(id);

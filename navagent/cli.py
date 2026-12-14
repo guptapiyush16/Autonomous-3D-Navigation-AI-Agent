@@ -4,7 +4,9 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import subprocess
 import sys
+import time
 import urllib.request
 from datetime import datetime
 from pathlib import Path
@@ -44,7 +46,7 @@ def _logger(settings: Settings, override: str | None) -> EventLogger:
     return EventLogger(directory / f"run_{stamp}_{os.getpid()}.jsonl")
 
 
-def _print_summary(result: dict, path: Path) -> None:
+def _print_summary(result: dict, path: Path, visualizer_url: str | None = None) -> None:
     routes = result.get("routes") or []
     if routes:
         metrics = ", ".join(
@@ -57,10 +59,78 @@ def _print_summary(result: dict, path: Path) -> None:
         f"[navagent] status={result.get('status')} attempts={result.get('attempts')} "
         f"routes={len(routes)} ({metrics}) -> {path}"
     )
+    if visualizer_url:
+        print(f"[navagent] 3D Visualizer: {visualizer_url}")
 
 
-def _notify_visualizer(visualizer_url: str, result_path: str, logger: EventLogger) -> None:
-    """Notify the visualizer that a new result is available."""
+def _visualizer_health_check(visualizer_url: str) -> bool:
+    """Check if visualizer server is running."""
+    try:
+        with urllib.request.urlopen(f"{visualizer_url.rstrip('/')}/health", timeout=1) as response:
+            return response.status == 200
+    except Exception:
+        return False
+
+
+def _start_visualizer(visualizer_url: str, logger: EventLogger) -> subprocess.Popen | None:
+    """Start visualizer server as a subprocess."""
+    try:
+        # Determine the visualizer_run.py path
+        project_root = Path(__file__).resolve().parent.parent
+        visualizer_script = project_root / "visualizer_run.py"
+        
+        if not visualizer_script.exists():
+            logger.log("visualizer_start_failed", reason="visualizer_run.py not found")
+            return None
+        
+        # Use the same python executable
+        python_exe = sys.executable
+        
+        proc = subprocess.Popen(
+            [python_exe, str(visualizer_script)],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            start_new_session=True,
+        )
+        
+        # Wait for server to be ready
+        for _ in range(20):  # 20 * 0.5s = 10s max
+            time.sleep(0.5)
+            if _visualizer_health_check(visualizer_url):
+                logger.log("visualizer_started", url=visualizer_url, pid=proc.pid)
+                return proc
+        
+        logger.log("visualizer_start_timeout", pid=proc.pid)
+        proc.terminate()
+        return None
+        
+    except Exception as exc:  # noqa: BLE001
+        logger.log("visualizer_start_failed", error=str(exc))
+        return None
+
+
+def _ensure_visualizer(visualizer_url: str, logger: EventLogger) -> tuple[bool, subprocess.Popen | None]:
+    """Ensure visualizer is running. Returns (success, process)."""
+    if _visualizer_health_check(visualizer_url):
+        return True, None
+    
+    logger.log("visualizer_not_running", url=visualizer_url)
+    proc = _start_visualizer(visualizer_url, logger)
+    return proc is not None, proc
+
+
+def _notify_visualizer(settings: Settings, visualizer_url: str, result_path: str, logger: EventLogger) -> tuple[bool, str | None]:
+    """Notify the visualizer that a new result is available. Auto-starts visualizer if needed.
+    Returns (success, visualizer_url_if_notified)."""
+    if not settings.visualizer_enabled:
+        return False, None
+    
+    # Ensure visualizer is running
+    success, proc = _ensure_visualizer(visualizer_url, logger)
+    if not success:
+        logger.log("visualizer_unavailable", result_path=result_path)
+        return False, None
+    
     try:
         data = json.dumps({"result_path": result_path}).encode("utf-8")
         req = urllib.request.Request(
@@ -72,12 +142,16 @@ def _notify_visualizer(visualizer_url: str, result_path: str, logger: EventLogge
         with urllib.request.urlopen(req, timeout=2) as response:
             if response.status == 200:
                 logger.log("visualizer_notified", result_path=result_path)
+                return True, visualizer_url
             else:
                 logger.log("visualizer_notify_failed", status=response.status, result_path=result_path)
+                return False, None
     except urllib.error.URLError as exc:
         logger.log("visualizer_unreachable", error=str(exc), result_path=result_path)
+        return False, None
     except Exception as exc:  # noqa: BLE001
         logger.log("visualizer_notify_error", error=str(exc), result_path=result_path)
+        return False, None
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -119,10 +193,11 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(f"[navagent] cannot write result: {write_exc}", file=sys.stderr)
             logger.close()
             return 2
+        visualizer_notified = False
         if settings.visualizer_enabled:
-            _notify_visualizer(settings.visualizer_url, str(out_path), logger)
+            visualizer_notified, _ = _notify_visualizer(settings, settings.visualizer_url, str(out_path), logger)
         logger.close()
-        print(f"[navagent] status=error ({exc}) -> {out_path}")
+        _print_summary({}, out_path, settings.visualizer_url if visualizer_notified else None)
         return 0
 
     logger = _logger(settings, args.log_dir)
@@ -145,11 +220,12 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(f"[navagent] cannot write result: {exc}", file=sys.stderr)
             logger.close()
             return 2
+        visualizer_notified = False
         if settings.visualizer_enabled:
-            _notify_visualizer(settings.visualizer_url, str(out_path), logger)
+            visualizer_notified, _ = _notify_visualizer(settings, settings.visualizer_url, str(out_path), logger)
         logger.log("config_error", error=config_error)
         logger.close()
-        print(f"[navagent] status=error ({config_error}) -> {out_path}")
+        _print_summary(ctx.last_result or {}, out_path, settings.visualizer_url if visualizer_notified else None)
         return 0
 
     constraints = scene_constraints
@@ -167,11 +243,11 @@ def main(argv: Sequence[str] | None = None) -> int:
                 print(f"[navagent] cannot write result: {write_exc}", file=sys.stderr)
                 logger.close()
                 return 2
-            logger.log("malformed_session", error=str(exc))
+            visualizer_notified = False
             if settings.visualizer_enabled:
-                _notify_visualizer(settings.visualizer_url, str(out_path), logger)
+                visualizer_notified, _ = _notify_visualizer(settings, settings.visualizer_url, str(out_path), logger)
             logger.close()
-            print(f"[navagent] status=error ({exc}) -> {out_path}")
+            _print_summary(ctx.last_result or {}, out_path, settings.visualizer_url if visualizer_notified else None)
             return 0
         if session is not None:
             constraints, preference = session_constraints(session)
@@ -242,8 +318,9 @@ def main(argv: Sequence[str] | None = None) -> int:
             logger.close()
             return 2
     # Notify visualizer
+    visualizer_notified = False
     if settings.visualizer_enabled and ctx.last_result:
-        _notify_visualizer(settings.visualizer_url, str(out_path), logger)
+        visualizer_notified, _ = _notify_visualizer(settings, settings.visualizer_url, str(out_path), logger)
     if args.session:
         try:
             save_session(args.session, ctx)
@@ -251,7 +328,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             logger.log("session_save_failure", error=str(exc))
     logger.log("run_end", status=(ctx.last_result or {}).get("status"))
     logger.close()
-    _print_summary(ctx.last_result or {}, out_path)
+    _print_summary(ctx.last_result or {}, out_path, settings.visualizer_url if visualizer_notified else None)
     return 0
 
 
