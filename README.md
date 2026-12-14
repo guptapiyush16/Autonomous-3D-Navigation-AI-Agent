@@ -63,7 +63,11 @@ cp .env.example .env
 ollama serve
 ollama pull qwen2.5:7b   # or your preferred model
 
-# 4. Run the four required cases
+# 4. Start the 3D visualizer (in a separate terminal)
+python visualizer_run.py
+# Visualizer runs at http://127.0.0.1:8080
+
+# 5. Run the four required cases (visualizer auto-updates)
 python run.py --scene datasets/case_a.json \
   --request "Find three routes and recommend the shortest." \
   --out results/result_A.json --session results/session_AB.json
@@ -81,7 +85,33 @@ python run.py --scene datasets/case_c.json \
   --out results/result_C.json
 ```
 
-Each command exits `0` and writes a schema-valid `result.json`.
+Each command exits `0` and writes a schema-valid `result.json`. The visualizer automatically displays the result.
+
+## 3D Visualization
+
+The visualizer provides an automatic, interactive 3D view of navigation results:
+
+- **Left panel**: 3D environment with coordinate grid, bounds, obstacles (red), routes (R1=blue, R2=orange, R3=purple), start (green), goal (red), and a drone model on the recommended route
+- **Right panel**: Navigation metrics, route table, explanation, and shortfall/error info
+- **Auto-refresh**: Visualizer updates immediately after each CLI run completes
+- **Scene-aware**: Loads obstacle geometries from the scene JSON file
+
+### Visualizer Controls
+- **Rotate**: Left-click + drag
+- **Zoom**: Scroll wheel
+- **Pan**: Right-click + drag
+
+### Visualizer Configuration (`.env`)
+
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `NAV_VISUALIZER_ENABLED` | Enable/disable visualizer notifications | `true` |
+| `NAV_VISUALIZER_URL` | Visualizer server URL | `http://127.0.0.1:8080` |
+
+To disable visualizer notifications:
+```bash
+export NAV_VISUALIZER_ENABLED=false
+```
 
 ## Configuration
 
@@ -154,6 +184,7 @@ Secrets (`api_key`, `token`, `secret`, `password`, `authorization`) are redacted
 ```
 .
 ├── run.py                     # CLI entry point
+├── visualizer_run.py          # Visualizer server launcher
 ├── requirements.txt
 ├── .env.example
 ├── .gitignore
@@ -187,6 +218,11 @@ Secrets (`api_key`, `token`, `secret`, `password`, `authorization`) are redacted
 │   ├── prompt.py
 │   ├── models.py
 │   └── state.py
+├── visualizer/
+│   ├── server.py              # FastAPI backend
+│   ├── templates/
+│   │   └── index.html         # Three.js frontend
+│   └── static/                # Static assets
 └── tests/
     ├── test_core.py
     └── test_e2e_stub.py

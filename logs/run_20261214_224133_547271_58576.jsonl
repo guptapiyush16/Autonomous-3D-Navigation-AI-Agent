@@ -1,0 +1,2 @@
+{"ts": 1797268293.547479, "event": "run_start", "scene": "/var/folders/6h/n57ps30n6zd96_zb2prl6vp40000gn/T/tmp7ou66dnc/bad.json", "request": "Find a route.", "session": null, "provider": "stub", "error": "scene /var/folders/6h/n57ps30n6zd96_zb2prl6vp40000gn/T/tmp7ou66dnc/bad.json is not valid JSON: Expecting ',' delimiter: line 1 column 31 (char 30)"}
+{"ts": 1797268293.547547, "event": "malformed_input", "error": "scene /var/folders/6h/n57ps30n6zd96_zb2prl6vp40000gn/T/tmp7ou66dnc/bad.json is not valid JSON: Expecting ',' delimiter: line 1 column 31 (char 30)"}

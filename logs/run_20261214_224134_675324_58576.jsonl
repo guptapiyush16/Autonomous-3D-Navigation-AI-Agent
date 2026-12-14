@@ -1,0 +1,25 @@
+{"ts": 1797268294.675978, "event": "run_start", "scene": "datasets/case_a.json", "scene_id": "A", "request": "Find three routes.", "session": null, "provider": "stub", "model": {"provider": "stub", "model": "stub", "base_url": null}}
+{"ts": 1797268294.678252, "event": "llm_call", "turn": 1, "provider": "stub", "message_count": 3}
+{"ts": 1797268294.678479, "event": "llm_response", "turn": 1, "content": "", "tool_calls": [{"name": "generate_routes", "args": {"strategy": "auto"}}]}
+{"ts": 1797268294.678781, "event": "tool_call", "tool": "generate_routes", "args": {"strategy": "auto", "hint": "none", "max_candidates": 36}}
+{"ts": 1797268294.678794, "event": "tool_failure", "tool": "generate_routes", "simulated": true, "remaining": 4}
+{"ts": 1797268294.678811, "event": "tool_error", "tool": "generate_routes", "signature": "generate_routes:{\"strategy\": \"auto\"}", "error": "simulated failure in tool generate_routes (4 more simulated failures queued)", "failures": 1, "retries_left": 2}
+{"ts": 1797268294.678961, "event": "llm_call", "turn": 2, "provider": "stub", "message_count": 5}
+{"ts": 1797268294.679043, "event": "llm_response", "turn": 2, "content": "", "tool_calls": [{"name": "generate_routes", "args": {"strategy": "auto"}}]}
+{"ts": 1797268294.679275, "event": "tool_call", "tool": "generate_routes", "args": {"strategy": "auto", "hint": "none", "max_candidates": 36}}
+{"ts": 1797268294.679285, "event": "tool_failure", "tool": "generate_routes", "simulated": true, "remaining": 3}
+{"ts": 1797268294.679299, "event": "tool_error", "tool": "generate_routes", "signature": "generate_routes:{\"strategy\": \"auto\"}", "error": "simulated failure in tool generate_routes (3 more simulated failures queued)", "failures": 2, "retries_left": 1}
+{"ts": 1797268294.679432, "event": "llm_call", "turn": 3, "provider": "stub", "message_count": 7}
+{"ts": 1797268294.679502, "event": "llm_response", "turn": 3, "content": "", "tool_calls": [{"name": "generate_routes", "args": {"strategy": "auto"}}]}
+{"ts": 1797268294.679785, "event": "tool_call", "tool": "generate_routes", "args": {"strategy": "auto", "hint": "none", "max_candidates": 36}}
+{"ts": 1797268294.679799, "event": "tool_failure", "tool": "generate_routes", "simulated": true, "remaining": 2}
+{"ts": 1797268294.679811, "event": "tool_error", "tool": "generate_routes", "signature": "generate_routes:{\"strategy\": \"auto\"}", "error": "simulated failure in tool generate_routes (2 more simulated failures queued)", "failures": 3, "retries_left": 0}
+{"ts": 1797268294.679943, "event": "llm_call", "turn": 4, "provider": "stub", "message_count": 9}
+{"ts": 1797268294.680012, "event": "llm_response", "turn": 4, "content": "", "tool_calls": [{"name": "generate_routes", "args": {"strategy": "auto"}}]}
+{"ts": 1797268294.680221, "event": "tool_call", "tool": "generate_routes", "args": {"strategy": "auto", "hint": "none", "max_candidates": 36}}
+{"ts": 1797268294.680231, "event": "tool_failure", "tool": "generate_routes", "simulated": true, "remaining": 1}
+{"ts": 1797268294.680242, "event": "tool_error", "tool": "generate_routes", "signature": "generate_routes:{\"strategy\": \"auto\"}", "error": "simulated failure in tool generate_routes (1 more simulated failures queued)", "failures": 4, "retries_left": 0}
+{"ts": 1797268294.680262, "event": "tool_retry_exhausted", "tool": "generate_routes", "signature": "generate_routes:{\"strategy\": \"auto\"}"}
+{"ts": 1797268294.680727, "event": "result_written", "path": "/var/folders/6h/n57ps30n6zd96_zb2prl6vp40000gn/T/tmp2pm2vc_o/result.json", "status": "error", "attempts": 0, "routes": 0}
+{"ts": 1797268294.680738, "event": "decision", "reason": "finalized", "status": "error", "attempts": 0, "routes": 0}
+{"ts": 1797268294.680797, "event": "run_end", "status": "error"}

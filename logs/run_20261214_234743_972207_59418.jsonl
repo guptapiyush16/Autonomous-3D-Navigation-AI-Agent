@@ -1,0 +1,3 @@
+{"ts": 1797272263.972267, "event": "run_start", "scene": "/var/folders/6h/n57ps30n6zd96_zb2prl6vp40000gn/T/tmprp1j3gn9/bad.json", "request": "Find a route.", "session": null, "provider": "stub", "error": "scene /var/folders/6h/n57ps30n6zd96_zb2prl6vp40000gn/T/tmprp1j3gn9/bad.json is not valid JSON: Expecting ',' delimiter: line 1 column 31 (char 30)"}
+{"ts": 1797272263.972288, "event": "malformed_input", "error": "scene /var/folders/6h/n57ps30n6zd96_zb2prl6vp40000gn/T/tmprp1j3gn9/bad.json is not valid JSON: Expecting ',' delimiter: line 1 column 31 (char 30)"}
+{"ts": 1797272263.97253, "event": "visualizer_unreachable", "error": "<urlopen error [Errno 61] Connection refused>", "result_path": "/var/folders/6h/n57ps30n6zd96_zb2prl6vp40000gn/T/tmprp1j3gn9/result_bad.json"}

@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Navigation Visualizer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #0d0d0d;
+            color: #e0e0e0;
+            height: 100vh;
+            overflow: hidden;
+        }
+        .container {
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            height: 100vh;
+        }
+        .left-panel {
+            position: relative;
+            background: #0d0d0d;
+        }
+        #canvas-container {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+        .right-panel {
+            background: #141414;
+            border-left: 1px solid #2a2a2a;
+            overflow-y: auto;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .panel-title {
+            font-size: 14px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #888;
+            margin-bottom: 12px;
+        }
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        .status-ok { background: #1a3a1a; color: #4ade80; }
+        .status-partial { background: #3a3a1a; color: #fbbf24; }
+        .status-infeasible { background: #3a1a1a; color: #f87171; }
+        .status-not_found { background: #3a1a1a; color: #fb923c; }
+        .status-error { background: #3a1a1a; color: #f87171; }
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        .info-item {
+            background: #1a1a1a;
+            border: 1px solid #2a2a2a;
+            border-radius: 6px;
+            padding: 12px;
+        }
+        .info-label {
+            font-size: 11px;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 4px;
+        }
+        .info-value {
+            font-size: 14px;
+            font-weight: 500;
+            color: #e0e0e0;
+            font-family: 'SF Mono', Monaco, monospace;
+        }
+        .routes-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .routes-table th,
+        .routes-table td {
+            padding: 10px 12px;
+            text-align: left;
+            font-size: 13px;
+        }
+        .routes-table th {
+            color: #888;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border-bottom: 1px solid #2a2a2a;
+        }
+        .routes-table td {
+            border-bottom: 1px solid #1e1e1e;
+        }
+        .routes-table tr:last-child td {
+            border-bottom: none;
+        }
+        .route-recommended {
+            background: rgba(59, 130, 246, 0.1);
+        }
+        .route-recommended td {
+            border-left: 3px solid #3b82f6;
+        }
+        .route-id {
+            font-weight: 600;
+            font-family: 'SF Mono', Monaco, monospace;
+        }
+        .route-length, .route-clearance {
+            font-family: 'SF Mono', Monaco, monospace;
+            color: #b0b0b0;
+        }
+        .section {
+            border-top: 1px solid #2a2a2a;
+            padding-top: 20px;
+        }
+        .explanation {
+            font-size: 13px;
+            line-height: 1.6;
+            color: #b0b0b0;
+            white-space: pre-wrap;
+        }
+        .shortfall, .error-info {
+            background: #1a1a1a;
+            border: 1px solid #2a2a2a;
+            border-radius: 6px;
+            padding: 12px;
+            font-size: 12px;
+            color: #b0b0b0;
+        }
+        .shortfall-code {
+            font-family: 'SF Mono', Monaco, monospace;
+            color: #fbbf24;
+            font-weight: 500;
+        }
+        .error-code {
+            font-family: 'SF Mono', Monaco, monospace;
+            color: #f87171;
+            font-weight: 500;
+        }
+        .loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: #666;
+            font-size: 14px;
+        }
+        .spinner {
+            width: 24px;
+            height: 24px;
+            border: 2px solid #2a2a2a;
+            border-top-color: #3b82f6;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 12px;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        .no-routes {
+            text-align: center;
+            color: #666;
+            padding: 20px;
+            font-size: 13px;
+        }
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #2a2a2a;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            color: #888;
+        }
+        .legend-color {
+            width: 16px;
+            height: 3px;
+            border-radius: 2px;
+        }
+        .canvas-info {
+            position: absolute;
+            bottom: 16px;
+            left: 16px;
+            background: rgba(20, 20, 20, 0.9);
+            border: 1px solid #2a2a2a;
+            border-radius: 6px;
+            padding: 8px 12px;
+            font-size: 11px;
+            color: #888;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- LEFT PANEL: 3D Scene -->
+        <div class="left-panel">
+            <div id="canvas-container">
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    Waiting for navigation result...
+                </div>
+                <div class="canvas-info" id="canvas-info">
+                    Drag to rotate • Scroll to zoom • Right-click to pan
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT PANEL: Navigation Result -->
+        <div class="right-panel">
+            <div>
+                <div class="panel-title">Navigation Result</div>
+                <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                    <span id="scene-id" style="font-size: 18px; font-weight: 600;">—</span>
+                    <span id="status-badge" class="status-badge status-ok">ok</span>
+                </div>
+            </div>
+
+            <div class="info-grid">
+                <div class="info-item">
+                    <div class="info-label">Status</div>
+                    <div class="info-value" id="status-value">—</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Preference</div>
+                    <div class="info-value" id="preference-value">—</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Attempts</div>
+                    <div class="info-value" id="attempts-value">—</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Valid Routes</div>
+                    <div class="info-value" id="routes-count">—</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Max Altitude</div>
+                    <div class="info-value" id="max-altitude-value">—</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Max Distance</div>
+                    <div class="info-value" id="max-distance-value">—</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Clearance</div>
+                    <div class="info-value" id="clearance-value">—</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Recommended</div>
+                    <div class="info-value" id="recommended-value">—</div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="panel-title">Route Metrics</div>
+                <table class="routes-table" id="routes-table">
+                    <thead>
+                        <tr>
+                            <th>Route</th>
+                            <th>Length (m)</th>
+                            <th>Min Clearance (m)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="routes-body">
+                        <tr><td colspan="3" class="no-routes">No routes available</td></tr>
+                    </tbody>
+                </table>
+                <div class="legend" id="legend"></div>
+            </div>
+
+            <div class="section">
+                <div class="panel-title">Explanation</div>
+                <div class="explanation" id="explanation">—</div>
+            </div>
+
+            <div class="section" id="shortfall-section" style="display: none;">
+                <div class="panel-title">Shortfall / Proof</div>
+                <div class="shortfall" id="shortfall-content"></div>
+            </div>
+
+            <div class="section" id="error-section" style="display: none;">
+                <div class="panel-title">Error</div>
+                <div class="error-info" id="error-content"></div>
+            </div>
+        </div>
+    </div>
+
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://unpkg.com/three@0.164.1/build/three.module.js",
+            "three/addons/": "https://unpkg.com/three@0.164.1/examples/jsm/"
+        }
+    }
+    </script>
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+        // Route colors
+        const ROUTE_COLORS = {
+            'R1': 0x3b82f6,  // Blue
+            'R2': 0xf97316,  // Orange
+            'R3': 0xa855f7,  // Purple
+        };
+
+        // Scene setup
+        const container = document.getElementById('canvas-container');
+        const loading = document.getElementById('loading');
+        const canvasInfo = document.getElementById('canvas-info');
+
+        let scene, camera, renderer, controls;
+        let routesGroup, obstaclesGroup, boundsGroup, droneGroup;
+        let currentResult = null;
+
+        function initThree() {
+            // Renderer
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            container.appendChild(renderer.domElement);
+
+            // Scene
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x0d0d0d);
+
+            // Camera
+            camera = new THREE.PerspectiveCamera(50, container.clientWidth / container.clientHeight, 0.1, 1000);
+            camera.position.set(15, 15, 15);
+
+            // Controls
+            controls = new OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.05;
+            controls.target.set(5, 5, 5);
+            controls.minDistance = 5;
+            controls.maxDistance = 50;
+
+            // Lights
+            const ambient = new THREE.AmbientLight(0xffffff, 0.5);
+            scene.add(ambient);
+
+            const dirLight = new THREE.DirectionalLight(0xffffff, 1);
+            dirLight.position.set(10, 20, 10);
+            dirLight.castShadow = true;
+            dirLight.shadow.mapSize.width = 2048;
+            dirLight.shadow.mapSize.height = 2048;
+            dirLight.shadow.camera.near = 1;
+            dirLight.shadow.camera.far = 50;
+            dirLight.shadow.camera.left = -20;
+            dirLight.shadow.camera.right = 20;
+            dirLight.shadow.camera.top = 20;
+            dirLight.shadow.camera.bottom = -20;
+            scene.add(dirLight);
+
+            const dirLight2 = new THREE.DirectionalLight(0xffffff, 0.3);
+            dirLight2.position.set(-10, 10, -10);
+            scene.add(dirLight2);
+
+            // Groups
+            routesGroup = new THREE.Group();
+            routesGroup.name = 'routes';
+            scene.add(routesGroup);
+
+            obstaclesGroup = new THREE.Group();
+            obstaclesGroup.name = 'obstacles';
+            scene.add(obstaclesGroup);
+
+            boundsGroup = new THREE.Group();
+            boundsGroup.name = 'bounds';
+            scene.add(boundsGroup);
+
+            droneGroup = new THREE.Group();
+            droneGroup.name = 'drone';
+            scene.add(droneGroup);
+
+            // Grid
+            const gridHelper = new THREE.GridHelper(20, 20, 0x2a2a2a, 0x1a1a1a);
+            scene.add(gridHelper);
+
+            // Axes
+            const axesHelper = new THREE.AxesHelper(12);
+            scene.add(axesHelper);
+
+            // Start animation loop
+            animate();
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            controls.update();
+            renderer.render(scene, camera);
+        }
+
+        function clearScene() {
+            // Clear routes
+            while (routesGroup.children.length) {
+                const child = routesGroup.children[0];
+                routesGroup.remove(child);
+                disposeObject(child);
+            }
+            // Clear obstacles
+            while (obstaclesGroup.children.length) {
+                const child = obstaclesGroup.children[0];
+                obstaclesGroup.remove(child);
+                disposeObject(child);
+            }
+            // Clear bounds
+            while (boundsGroup.children.length) {
+                const child = boundsGroup.children[0];
+                boundsGroup.remove(child);
+                disposeObject(child);
+            }
+            // Clear drone
+            while (droneGroup.children.length) {
+                const child = droneGroup.children[0];
+                droneGroup.remove(child);
+                disposeObject(child);
+            }
+        }
+
+        function disposeObject(obj) {
+            if (obj.geometry) obj.geometry.dispose();
+            if (obj.material) {
+                if (Array.isArray(obj.material)) {
+                    obj.material.forEach(m => m.dispose());
+                } else {
+                    obj.material.dispose();
+                }
+            }
+        }
+
+        function createObstacleBox(obstacle) {
+            const { id, min, max } = obstacle;
+            const size = [
+                max[0] - min[0],
+                max[1] - min[1],
+                max[2] - min[2]
+            ];
+            const center = [
+                (min[0] + max[0]) / 2,
+                (min[1] + max[1]) / 2,
+                (min[2] + max[2]) / 2
+            ];
+
+            const geometry = new THREE.BoxGeometry(size[0], size[1], size[2]);
+            const material = new THREE.MeshStandardMaterial({
+                color: 0xef4444,
+                transparent: true,
+                opacity: 0.4,
+                metalness: 0.2,
+                roughness: 0.8,
+            });
+            const mesh = new THREE.Mesh(geometry, material);
+            mesh.position.set(center[0], center[1], center[2]);
+            mesh.castShadow = true;
+            mesh.receiveShadow = true;
+            mesh.userData = { obstacleId: id };
+
+            // Wireframe outline
+            const edges = new THREE.EdgesGeometry(geometry);
+            const lineMaterial = new THREE.LineBasicMaterial({ color: 0xdc2626, transparent: true, opacity: 0.8 });
+            const wireframe = new THREE.LineSegments(edges, lineMaterial);
+            wireframe.position.set(center[0], center[1], center[2]);
+            mesh.add(wireframe);
+
+            // Label
+            const label = createTextLabel(id);
+            label.position.set(center[0], center[1] + size[1] / 2 + 0.3, center[2]);
+            mesh.add(label);
+
+            return mesh;
+        }
+
+        function createTextLabel(text) {
+            const canvas = document.createElement('canvas');
+            const context = canvas.getContext('2d');
+            canvas.width = 256;
+            canvas.height = 64;
+            context.font = 'bold 32px Arial';
+            context.fillStyle = '#ffffff';
+            context.textAlign = 'center';
+            context.textBaseline = 'middle';
+            context.fillText(text, 128, 32);
+
+            const texture = new THREE.CanvasTexture(canvas);
+            texture.needsUpdate = true;
+
+            const spriteMaterial = new THREE.SpriteMaterial({
+                map: texture,
+                transparent: true,
+                depthTest: false,
+            });
+            const sprite = new THREE.Sprite(spriteMaterial);
+            sprite.scale.set(2, 0.5, 1);
+            return sprite;
+        }
+
+        function createBounds(constraints) {
+            const bounds = constraints.bounds;
+            if (!bounds) return;
+
+            const min = bounds.min;
+            const max = bounds.max;
+            const size = [
+                max[0] - min[0],
+                max[1] - min[1],
+                max[2] - min[2]
+            ];
+            const center = [
+                (min[0] + max[0]) / 2,
+                (min[1] + max[1]) / 2,
+                (min[2] + max[2]) / 2
+            ];
+
+            // Wireframe box
+            const geometry = new THREE.BoxGeometry(size[0], size[1], size[2]);
+            const edges = new THREE.EdgesGeometry(geometry);
+            const material = new THREE.LineBasicMaterial({ color: 0x3b82f6, transparent: true, opacity: 0.5 });
+            const wireframe = new THREE.LineSegments(edges, material);
+            wireframe.position.set(center[0], center[1], center[2]);
+            boundsGroup.add(wireframe);
+
+            // Max altitude plane
+            if (constraints.max_altitude !== undefined) {
+                const planeGeometry = new THREE.PlaneGeometry(size[0], size[1]);
+                const planeMaterial = new THREE.MeshBasicMaterial({
+                    color: 0x3b82f6,
+                    transparent: true,
+                    opacity: 0.08,
+                    side: THREE.DoubleSide,
+                    depthWrite: false,
+                });
+                const plane = new THREE.Mesh(planeGeometry, planeMaterial);
+                plane.position.set(center[0], center[1], constraints.max_altitude);
+                plane.rotation.x = -Math.PI / 2;
+                boundsGroup.add(plane);
+
+                // Altitude label
+                const label = createTextLabel(`Max Altitude: ${constraints.max_altitude}m`);
+                label.position.set(center[0], center[1] + size[1] / 2 + 0.5, constraints.max_altitude);
+                boundsGroup.add(label);
+            }
+        }
+
+        function createRoute(waypoints, routeId, isRecommended) {
+            const color = ROUTE_COLORS[routeId] || 0xffffff;
+            const points = waypoints.map(wp => new THREE.Vector3(wp[0], wp[1], wp[2]));
+
+            const curve = new THREE.CatmullRomCurve3(points);
+            const tubeGeometry = new THREE.TubeGeometry(curve, points.length * 8, 0.08, 8, false);
+            const tubeMaterial = new THREE.MeshStandardMaterial({
+                color,
+                transparent: true,
+                opacity: isRecommended ? 0.9 : 0.6,
+                metalness: 0.3,
+                roughness: 0.4,
+                emissive: new THREE.Color(color),
+                emissiveIntensity: isRecommended ? 0.3 : 0.1,
+            });
+            const tube = new THREE.Mesh(tubeGeometry, tubeMaterial);
+            tube.castShadow = true;
+            tube.userData = { routeId };
+
+            // Waypoint markers
+            const markerGroup = new THREE.Group();
+            points.forEach((point, i) => {
+                const isStart = i === 0;
+                const isEnd = i === points.length - 1;
+                const markerGeometry = isStart || isEnd ? new THREE.SphereGeometry(0.15, 16, 16) : new THREE.SphereGeometry(0.08, 12, 12);
+                const markerMaterial = new THREE.MeshStandardMaterial({
+                    color: isStart ? 0x22c55e : isEnd ? 0xef4444 : color,
+                    emissive: new THREE.Color(isStart ? 0x22c55e : isEnd ? 0xef4444 : color),
+                    emissiveIntensity: 0.5,
+                });
+                const marker = new THREE.Mesh(markerGeometry, markerMaterial);
+                marker.position.copy(point);
+                marker.castShadow = true;
+                markerGroup.add(marker);
+            });
+
+            const routeGroup = new THREE.Group();
+            routeGroup.add(tube);
+            routeGroup.add(markerGroup);
+            routeGroup.userData = { routeId, isRecommended };
+
+            return routeGroup;
+        }
+
+        function createDrone(routeWaypoints) {
+            const droneGroup = new THREE.Group();
+
+            // Drone body
+            const bodyGeometry = new THREE.BoxGeometry(0.4, 0.15, 0.4);
+            const bodyMaterial = new THREE.MeshStandardMaterial({
+                color: 0x1e293b,
+                metalness: 0.7,
+                roughness: 0.2,
+            });
+            const body = new THREE.Mesh(bodyGeometry, bodyMaterial);
+            body.castShadow = true;
+            droneGroup.add(body);
+
+            // Rotors (4)
+            const rotorGeometry = new THREE.CylinderGeometry(0.25, 0.25, 0.02, 8);
+            const rotorMaterial = new THREE.MeshStandardMaterial({
+                color: 0x334155,
+                transparent: true,
+                opacity: 0.6,
+            });
+            const rotorPositions = [
+                [-0.2, 0.1, -0.2],
+                [0.2, 0.1, -0.2],
+                [-0.2, 0.1, 0.2],
+                [0.2, 0.1, 0.2],
+            ];
+            rotorPositions.forEach(pos => {
+                const rotor = new THREE.Mesh(rotorGeometry, rotorMaterial);
+                rotor.position.set(...pos);
+                droneGroup.add(rotor);
+            });
+
+            // Position at start of recommended route
+            if (routeWaypoints && routeWaypoints.length > 0) {
+                const start = routeWaypoints[0];
+                droneGroup.position.set(start[0], start[1] + 0.3, start[2]);
+            }
+
+            // Animate rotors
+            droneGroup.userData.rotors = droneGroup.children.filter(c => c.geometry && c.geometry.type === 'CylinderGeometry');
+            droneGroup.userData.animate = true;
+
+            return droneGroup;
+        }
+
+        function updateDroneAnimation(droneGroup, delta) {
+            if (!droneGroup.userData.animate) return;
+            droneGroup.userData.rotors.forEach((rotor, i) => {
+                rotor.rotation.y += delta * 30 * (i % 2 === 0 ? 1 : -1);
+            });
+        }
+
+        // Load scene file to get obstacle geometries
+        async function loadSceneObstacles(sceneId) {
+            try {
+                const response = await fetch(`/api/scene/${sceneId}`);
+                if (response.ok) {
+                    return await response.json();
+                }
+            } catch (e) {
+                console.log('Could not load scene file:', e);
+            }
+            return null;
+        }
+
+        async function renderResult(result) {
+            clearScene();
+            currentResult = result;
+
+            if (!result) return;
+
+            // Hide loading
+            loading.style.display = 'none';
+            canvasInfo.style.display = 'block';
+
+            // Parse constraints
+            const constraints = result.constraints_applied;
+
+            // Create bounds
+            if (constraints) {
+                createBounds(constraints);
+            }
+
+            // Load and create obstacles from scene file
+            if (result.scene_id) {
+                const sceneData = await loadSceneObstacles(result.scene_id);
+                if (sceneData && sceneData.obstacles) {
+                    sceneData.obstacles.forEach(obs => {
+                        const obstacleMesh = createObstacleBox(obs);
+                        obstaclesGroup.add(obstacleMesh);
+                    });
+                }
+            }
+
+            // Create routes
+            const routes = result.routes || [];
+            const recommendedId = result.recommended_route_id;
+
+            routes.forEach((route, index) => {
+                const routeObj = createRoute(route.waypoints, route.id, route.id === recommendedId);
+                routesGroup.add(routeObj);
+            });
+
+            // Create drone on recommended route
+            const recommendedRoute = routes.find(r => r.id === recommendedId);
+            if (recommendedRoute) {
+                const drone = createDrone(recommendedRoute.waypoints);
+                droneGroup.add(drone);
+            }
+
+            // Fit camera to scene
+            fitCameraToScene();
+        }
+
+        function fitCameraToScene() {
+            const box = new THREE.Box3();
+            let hasObjects = false;
+
+            routesGroup.traverse(obj => {
+                if (obj.isMesh) {
+                    box.expandByObject(obj);
+                    hasObjects = true;
+                }
+            });
+            obstaclesGroup.traverse(obj => {
+                if (obj.isMesh) {
+                    box.expandByObject(obj);
+                    hasObjects = true;
+                }
+            });
+            boundsGroup.traverse(obj => {
+                if (obj.isMesh) {
+                    box.expandByObject(obj);
+                    hasObjects = true;
+                }
+            });
+
+            if (hasObjects) {
+                const center = box.getCenter(new THREE.Vector3());
+                const size = box.getSize(new THREE.Vector3());
+                const maxDim = Math.max(size.x, size.y, size.z);
+                const distance = maxDim * 1.5;
+
+                controls.target.lerp(center, 0.5);
+                camera.position.lerp(
+                    new THREE.Vector3(
+                        center.x + distance,
+                        center.y + distance * 0.7,
+                        center.z + distance
+                    ),
+                    0.5
+                );
+            }
+        }
+
+        // SSE Connection
+        function connectSSE() {
+            const evtSource = new EventSource('/api/events');
+            
+            evtSource.onmessage = (event) => {
+                try {
+                    const result = JSON.parse(event.data);
+                    renderResult(result);
+                    updateRightPanel(result);
+                } catch (e) {
+                    console.error('Failed to parse SSE data:', e);
+                }
+            };
+
+            evtSource.onerror = () => {
+                console.log('SSE connection lost, retrying...');
+                setTimeout(connectSSE, 3000);
+            };
+        }
+
+        // Initial load
+        async function loadInitialResult() {
+            try {
+                const response = await fetch('/api/result');
+                if (response.ok) {
+                    const result = await response.json();
+                    renderResult(result);
+                    updateRightPanel(result);
+                }
+            } catch (e) {
+                console.log('No initial result, waiting for SSE...');
+            }
+        }
+
+        function updateRightPanel(result) {
+            // Scene ID
+            document.getElementById('scene-id').textContent = `Scene ${result.scene_id || '—'}`;
+
+            // Status badge
+            const statusBadge = document.getElementById('status-badge');
+            const status = result.status || 'unknown';
+            statusBadge.textContent = status;
+            statusBadge.className = `status-badge status-${status}`;
+
+            // Info grid
+            document.getElementById('status-value').textContent = status;
+            document.getElementById('preference-value').textContent = result.preference || '—';
+            document.getElementById('attempts-value').textContent = `${result.attempts || 0} / ${result.max_attempts || 12}`;
+            document.getElementById('routes-count').textContent = (result.routes || []).length;
+            
+            const constraints = result.constraints_applied || {};
+            document.getElementById('max-altitude-value').textContent = constraints.max_altitude !== undefined ? `${constraints.max_altitude} m` : '—';
+            document.getElementById('max-distance-value').textContent = constraints.max_distance !== undefined ? `${constraints.max_distance} m` : '—';
+            document.getElementById('clearance-value').textContent = constraints.clearance !== undefined ? `${constraints.clearance} m` : '—';
+            document.getElementById('recommended-value').textContent = result.recommended_route_id || '—';
+
+            // Routes table
+            const tbody = document.getElementById('routes-body');
+            const legend = document.getElementById('legend');
+            const routes = result.routes || [];
+            const recommendedId = result.recommended_route_id;
+
+            if (routes.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="3" class="no-routes">No validated routes</td></tr>';
+                legend.innerHTML = '';
+            } else {
+                tbody.innerHTML = routes.map(route => `
+                    <tr class="${route.id === recommendedId ? 'route-recommended' : ''}">
+                        <td class="route-id">${route.id}${route.id === recommendedId ? ' ★' : ''}</td>
+                        <td class="route-length">${route.length_m.toFixed(3)}</td>
+                        <td class="route-clearance">${route.min_clearance_m.toFixed(3)}</td>
+                    </tr>
+                `).join('');
+
+                // Legend
+                legend.innerHTML = routes.map(route => `
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #${ROUTE_COLORS[route.id]?.toString(16).padStart(6, '0') || 'ffffff'}"></div>
+                        <span>${route.id}: ${route.length_m.toFixed(3)}m / ${route.min_clearance_m.toFixed(3)}m${route.id === recommendedId ? ' (recommended)' : ''}</span>
+                    </div>
+                `).join('');
+            }
+
+            // Explanation
+            document.getElementById('explanation').textContent = result.explanation || '—';
+
+            // Shortfall / Proof
+            const shortfallSection = document.getElementById('shortfall-section');
+            const shortfallContent = document.getElementById('shortfall-content');
+            if (result.shortfall) {
+                shortfallSection.style.display = 'block';
+                shortfallContent.innerHTML = `
+                    <div><strong>Kind:</strong> ${result.shortfall.kind || '—'}</div>
+                    <div><strong>Code:</strong> <span class="shortfall-code">${result.shortfall.code || '—'}</span></div>
+                    <div><strong>Reason:</strong> ${result.shortfall.reason || '—'}</div>
+                `;
+            } else {
+                shortfallSection.style.display = 'none';
+            }
+
+            // Error
+            const errorSection = document.getElementById('error-section');
+            const errorContent = document.getElementById('error-content');
+            if (result.error) {
+                errorSection.style.display = 'block';
+                errorContent.innerHTML = `
+                    <div><strong>Code:</strong> <span class="error-code">${result.error.code || '—'}</span></div>
+                    <div><strong>Message:</strong> ${result.error.message || '—'}</div>
+                `;
+            } else {
+                errorSection.style.display = 'none';
+            }
+        }
+
+        // Handle resize
+        window.addEventListener('resize', () => {
+            camera.aspect = container.clientWidth / container.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(container.clientWidth, container.clientHeight);
+        });
+
+        // Animation loop for drone
+        let lastTime = 0;
+        function animateWithDrone(time) {
+            requestAnimationFrame(animateWithDrone);
+            const delta = (time - lastTime) / 1000;
+            lastTime = time;
+
+            controls.update();
+            
+            // Animate drone rotors
+            droneGroup.traverse(obj => {
+                if (obj.userData.animate && obj.userData.rotors) {
+                    updateDroneAnimation(obj, delta);
+                }
+            });
+
+            renderer.render(scene, camera);
+        }
+
+        // Initialize
+        initThree();
+        animateWithDrone(0);
+        loadInitialResult();
+        connectSSE();
+    </script>
+</body>
+</html>

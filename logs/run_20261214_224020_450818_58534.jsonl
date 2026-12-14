@@ -1,0 +1,23 @@
+{"ts": 1797268220.450879, "event": "run_start", "scene": "datasets/case_c.json", "scene_id": "C", "request": "Find three routes and recommend the shortest.", "session": null, "provider": "stub", "model": {"provider": "stub", "model": "stub", "base_url": null}}
+{"ts": 1797268220.45313, "event": "llm_call", "turn": 1, "provider": "stub", "message_count": 3}
+{"ts": 1797268220.453367, "event": "llm_response", "turn": 1, "content": "", "tool_calls": [{"name": "generate_routes", "args": {"strategy": "auto"}}]}
+{"ts": 1797268220.45367, "event": "tool_call", "tool": "generate_routes", "args": {"strategy": "auto", "hint": "none", "max_candidates": 36}}
+{"ts": 1797268220.453685, "event": "attempt_start", "attempt": 1, "strategy": "auto", "hint": "none", "source": "llm"}
+{"ts": 1797268220.453713, "event": "attempt_end", "attempt": 1, "candidates": 0, "valid_total": 0, "rejected_total": 0, "distinct_valid": 0, "seconds": 0.0}
+{"ts": 1797268220.453723, "event": "tool_result", "tool": "generate_routes", "result": {"ok": true, "attempt": 1, "attempts_used": 1, "attempts_remaining": 11, "strategy": "auto", "hint": "none", "candidates_generated": 0, "valid_total": 0, "distinct_valid": 0, "selected": [], "rejected_sample": [], "seconds": 0.0, "proof_available": true, "next": "No valid route was found and a deterministic proof exists. Call check_infeasibility, then submit_result."}}
+{"ts": 1797268220.453768, "event": "tool_ok", "tool": "generate_routes", "signature": "generate_routes:{\"strategy\": \"auto\"}"}
+{"ts": 1797268220.453907, "event": "llm_call", "turn": 2, "provider": "stub", "message_count": 5}
+{"ts": 1797268220.453985, "event": "llm_response", "turn": 2, "content": "", "tool_calls": [{"name": "check_infeasibility", "args": {}}]}
+{"ts": 1797268220.454197, "event": "tool_call", "tool": "check_infeasibility", "args": {}}
+{"ts": 1797268220.454214, "event": "infeasibility_check", "proven": true, "code": "WALL_SEPARATES_START_GOAL", "reason": "Obstacle wall inflated by the required 0.5 m clearance spans the full yz-cross-section of the bounds (inflated x range 3.500..6.500) and separates start x=1.0 from goal x=9.0; no continuous route can cross it."}
+{"ts": 1797268220.454223, "event": "tool_result", "tool": "check_infeasibility", "result": {"ok": true, "proven": true, "proof": {"kind": "proven", "code": "WALL_SEPARATES_START_GOAL", "reason": "Obstacle wall inflated by the required 0.5 m clearance spans the full yz-cross-section of the bounds (inflated x range 3.500..6.500) and separates start x=1.0 from goal x=9.0; no continuous route can cross it."}, "next": "A proof exists. Call submit_result to report infeasible."}}
+{"ts": 1797268220.454256, "event": "tool_ok", "tool": "check_infeasibility", "signature": "check_infeasibility:{}"}
+{"ts": 1797268220.454384, "event": "llm_call", "turn": 3, "provider": "stub", "message_count": 7}
+{"ts": 1797268220.454453, "event": "llm_response", "turn": 3, "content": "", "tool_calls": [{"name": "submit_result", "args": {"rationale": "Wall blocks all paths."}}]}
+{"ts": 1797268220.45467, "event": "tool_call", "tool": "submit_result", "args": {"rationale": "Wall blocks all paths."}}
+{"ts": 1797268220.454681, "event": "submit", "status": "infeasible", "code": "WALL_SEPARATES_START_GOAL"}
+{"ts": 1797268220.454688, "event": "tool_result", "tool": "submit_result", "result": {"ok": true, "status": "infeasible", "proof": {"kind": "proven", "code": "WALL_SEPARATES_START_GOAL", "reason": "Obstacle wall inflated by the required 0.5 m clearance spans the full yz-cross-section of the bounds (inflated x range 3.500..6.500) and separates start x=1.0 from goal x=9.0; no continuous route can cross it."}, "attempts": 1}}
+{"ts": 1797268220.454711, "event": "tool_ok", "tool": "submit_result", "signature": "submit_result:{\"rationale\": \"Wall blocks all paths.\"}"}
+{"ts": 1797268220.455218, "event": "result_written", "path": "/var/folders/6h/n57ps30n6zd96_zb2prl6vp40000gn/T/tmpfqpoii5o/result_C.json", "status": "infeasible", "attempts": 1, "routes": 0}
+{"ts": 1797268220.455229, "event": "decision", "reason": "finalized", "status": "infeasible", "attempts": 1, "routes": 0}
+{"ts": 1797268220.455301, "event": "run_end", "status": "infeasible"}

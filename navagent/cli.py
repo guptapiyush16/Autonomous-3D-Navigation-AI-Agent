@@ -5,6 +5,7 @@ import argparse
 import json
 import os
 import sys
+import urllib.request
 from datetime import datetime
 from pathlib import Path
 from typing import Sequence
@@ -58,6 +59,27 @@ def _print_summary(result: dict, path: Path) -> None:
     )
 
 
+def _notify_visualizer(visualizer_url: str, result_path: str, logger: EventLogger) -> None:
+    """Notify the visualizer that a new result is available."""
+    try:
+        data = json.dumps({"result_path": result_path}).encode("utf-8")
+        req = urllib.request.Request(
+            f"{visualizer_url.rstrip('/')}/notify",
+            data=data,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=2) as response:
+            if response.status == 200:
+                logger.log("visualizer_notified", result_path=result_path)
+            else:
+                logger.log("visualizer_notify_failed", status=response.status, result_path=result_path)
+    except urllib.error.URLError as exc:
+        logger.log("visualizer_unreachable", error=str(exc), result_path=result_path)
+    except Exception as exc:  # noqa: BLE001
+        logger.log("visualizer_notify_error", error=str(exc), result_path=result_path)
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     out_path = Path(args.out)
@@ -97,6 +119,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(f"[navagent] cannot write result: {write_exc}", file=sys.stderr)
             logger.close()
             return 2
+        if settings.visualizer_enabled:
+            _notify_visualizer(settings.visualizer_url, str(out_path), logger)
         logger.close()
         print(f"[navagent] status=error ({exc}) -> {out_path}")
         return 0
@@ -121,6 +145,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(f"[navagent] cannot write result: {exc}", file=sys.stderr)
             logger.close()
             return 2
+        if settings.visualizer_enabled:
+            _notify_visualizer(settings.visualizer_url, str(out_path), logger)
         logger.log("config_error", error=config_error)
         logger.close()
         print(f"[navagent] status=error ({config_error}) -> {out_path}")
@@ -142,6 +168,8 @@ def main(argv: Sequence[str] | None = None) -> int:
                 logger.close()
                 return 2
             logger.log("malformed_session", error=str(exc))
+            if settings.visualizer_enabled:
+                _notify_visualizer(settings.visualizer_url, str(out_path), logger)
             logger.close()
             print(f"[navagent] status=error ({exc}) -> {out_path}")
             return 0
@@ -185,6 +213,8 @@ def main(argv: Sequence[str] | None = None) -> int:
                 save_session(args.session, ctx)
             except Exception as session_exc:  # noqa: BLE001
                 logger.log("session_save_failure", error=str(session_exc))
+        if settings.visualizer_enabled:
+            _notify_visualizer(settings.visualizer_url, str(out_path), logger)
         logger.close()
         _print_summary(ctx.last_result or {}, out_path)
         return 0
@@ -211,6 +241,9 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(f"[navagent] cannot write result: {exc}", file=sys.stderr)
             logger.close()
             return 2
+    # Notify visualizer
+    if settings.visualizer_enabled and ctx.last_result:
+        _notify_visualizer(settings.visualizer_url, str(out_path), logger)
     if args.session:
         try:
             save_session(args.session, ctx)

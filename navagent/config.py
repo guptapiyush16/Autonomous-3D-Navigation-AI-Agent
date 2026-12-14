@@ -23,6 +23,9 @@ class Settings:
     seed: int = 7
     simulate_tool_failure: dict[str, int] = field(default_factory=dict)
     simulate_llm_failure: int = 0
+    # Visualizer settings
+    visualizer_enabled: bool = True
+    visualizer_url: str = "http://127.0.0.1:8080"
 
     def describe(self) -> dict[str, object]:
         if self.provider == "ollama":
@@ -87,6 +90,8 @@ def load_settings(env_file: str | None = None) -> Settings:
             os.getenv("NAV_SIMULATE_TOOL_FAILURE") or ""
         ),
         simulate_llm_failure=max(0, simulate_llm),
+        visualizer_enabled=os.getenv("NAV_VISUALIZER_ENABLED", "true").lower() != "false",
+        visualizer_url=os.getenv("NAV_VISUALIZER_URL") or "http://127.0.0.1:8080",
     )
 
 

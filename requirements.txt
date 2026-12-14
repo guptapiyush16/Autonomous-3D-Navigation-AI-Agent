@@ -5,3 +5,7 @@ langchain-openai==1.8.9
 python-dotenv>=1.1.0
 jsonschema>=4.23.0
 pytest>=8.0.0
+
+# Visualizer dependencies
+fastapi>=0.108.0
+uvicorn>=0.27.0
