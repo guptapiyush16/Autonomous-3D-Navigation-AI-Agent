@@ -1,0 +1,481 @@
+{
+  "schema_version": "1.0",
+  "scene_id": "B",
+  "request": "Use case B obstacles and limit altitude to 4 m.",
+  "status": "ok",
+  "preference": "shortest",
+  "constraints_applied": {
+    "start": [
+      1.0,
+      5.0,
+      2.0
+    ],
+    "goal": [
+      9.0,
+      5.0,
+      2.0
+    ],
+    "max_altitude": 4.0,
+    "max_distance": 30.0,
+    "clearance": 0.5,
+    "obstacle_ids": [
+      "O1",
+      "O2"
+    ]
+  },
+  "routes": [
+    {
+      "id": "R1",
+      "rank": 1,
+      "waypoints": [
+        [
+          1.0,
+          5.0,
+          2.0
+        ],
+        [
+          4.0,
+          7.75,
+          2.0
+        ],
+        [
+          6.5,
+          7.5,
+          2.0
+        ],
+        [
+          9.0,
+          5.0,
+          2.0
+        ]
+      ],
+      "length_m": 10.118,
+      "min_clearance_m": 0.547,
+      "validation": {
+        "status": "valid",
+        "checks": {
+          "obstacle_clearance": true,
+          "bounds": true,
+          "altitude": true,
+          "distance": true
+        }
+      }
+    },
+    {
+      "id": "R2",
+      "rank": 2,
+      "waypoints": [
+        [
+          1.0,
+          5.0,
+          2.0
+        ],
+        [
+          4.0,
+          7.75,
+          0.0
+        ],
+        [
+          6.5,
+          7.5,
+          0.0
+        ],
+        [
+          9.0,
+          5.0,
+          2.0
+        ]
+      ],
+      "length_m": 11.109,
+      "min_clearance_m": 0.547,
+      "validation": {
+        "status": "valid",
+        "checks": {
+          "obstacle_clearance": true,
+          "bounds": true,
+          "altitude": true,
+          "distance": true
+        }
+      }
+    },
+    {
+      "id": "R3",
+      "rank": 3,
+      "waypoints": [
+        [
+          1.0,
+          5.0,
+          2.0
+        ],
+        [
+          4.0,
+          7.75,
+          4.0
+        ],
+        [
+          6.5,
+          7.5,
+          4.0
+        ],
+        [
+          9.0,
+          5.0,
+          2.0
+        ]
+      ],
+      "length_m": 11.109,
+      "min_clearance_m": 0.547,
+      "validation": {
+        "status": "valid",
+        "checks": {
+          "obstacle_clearance": true,
+          "bounds": true,
+          "altitude": true,
+          "distance": true
+        }
+      }
+    }
+  ],
+  "recommended_route_id": "R1",
+  "attempts": 1,
+  "max_attempts": 12,
+  "explanation": "R1 is the shortest of 3 distinct validated routes: R1: 10.118 m, min clearance 0.547 m; R2: 11.109 m, min clearance 0.547 m; R3: 11.109 m, min clearance 0.547 m. Preference: shortest. Agent rationale: Selected the shortest route due to its minimal length while maintaining the required clearance.",
+  "rejected_routes": [
+    {
+      "id": "c1_12",
+      "waypoints": [
+        [
+          1.0,
+          5.0,
+          2.0
+        ],
+        [
+          1.0,
+          0.0,
+          2.0
+        ],
+        [
+          9.0,
+          0.0,
+          2.0
+        ],
+        [
+          9.0,
+          5.0,
+          2.0
+        ]
+      ],
+      "failed_checks": [
+        "obstacle_clearance"
+      ]
+    },
+    {
+      "id": "c1_13",
+      "waypoints": [
+        [
+          1.0,
+          5.0,
+          2.0
+        ],
+        [
+          1.0,
+          0.5,
+          2.0
+        ],
+        [
+          9.0,
+          0.5,
+          2.0
+        ],
+        [
+          9.0,
+          5.0,
+          2.0
+        ]
+      ],
+      "failed_checks": [
+        "obstacle_clearance"
+      ]
+    },
+    {
+      "id": "c1_14",
+      "waypoints": [
+        [
+          1.0,
+          5.0,
+          2.0
+        ],
+        [
+          1.0,
+          1.5,
+          2.0
+        ],
+        [
+          9.0,
+          1.5,
+          2.0
+        ],
+        [
+          9.0,
+          5.0,
+          2.0
+        ]
+      ],
+      "failed_checks": [
+        "obstacle_clearance"
+      ]
+    },
+    {
+      "id": "c1_15",
+      "waypoints": [
+        [
+          1.0,
+          5.0,
+          2.0
+        ],
+        [
+          1.0,
+          3.0,
+          2.0
+        ],
+        [
+          9.0,
+          3.0,
+          2.0
+        ],
+        [
+          9.0,
+          5.0,
+          2.0
+        ]
+      ],
+      "failed_checks": [
+        "obstacle_clearance"
+      ]
+    },
+    {
+      "id": "c1_19",
+      "waypoints": [
+        [
+          1.0,
+          5.0,
+          2.0
+        ],
+        [
+          1.0,
+          7.0,
+          2.0
+        ],
+        [
+          9.0,
+          7.0,
+          2.0
+        ],
+        [
+          9.0,
+          5.0,
+          2.0
+        ]
+      ],
+      "failed_checks": [
+        "obstacle_clearance"
+      ]
+    },
+    {
+      "id": "c1_20",
+      "waypoints": [
+        [
+          1.0,
+          5.0,
+          2.0
+        ],
+        [
+          1.0,
+          5.0,
+          0.0
+        ],
+        [
+          9.0,
+          5.0,
+          0.0
+        ],
+        [
+          9.0,
+          5.0,
+          2.0
+        ]
+      ],
+      "failed_checks": [
+        "obstacle_clearance"
+      ]
+    },
+    {
+      "id": "c1_21",
+      "waypoints": [
+        [
+          1.0,
+          5.0,
+          2.0
+        ],
+        [
+          1.0,
+          5.0,
+          0.5
+        ],
+        [
+          9.0,
+          5.0,
+          0.5
+        ],
+        [
+          9.0,
+          5.0,
+          2.0
+        ]
+      ],
+      "failed_checks": [
+        "obstacle_clearance"
+      ]
+    },
+    {
+      "id": "c1_22",
+      "waypoints": [
+        [
+          1.0,
+          5.0,
+          2.0
+        ],
+        [
+          1.0,
+          5.0,
+          1.5
+        ],
+        [
+          9.0,
+          5.0,
+          1.5
+        ],
+        [
+          9.0,
+          5.0,
+          2.0
+        ]
+      ],
+      "failed_checks": [
+        "obstacle_clearance"
+      ]
+    },
+    {
+      "id": "c1_23",
+      "waypoints": [
+        [
+          1.0,
+          5.0,
+          2.0
+        ],
+        [
+          1.0,
+          5.0,
+          3.0
+        ],
+        [
+          9.0,
+          5.0,
+          3.0
+        ],
+        [
+          9.0,
+          5.0,
+          2.0
+        ]
+      ],
+      "failed_checks": [
+        "obstacle_clearance"
+      ]
+    },
+    {
+      "id": "c1_24",
+      "waypoints": [
+        [
+          1.0,
+          5.0,
+          2.0
+        ],
+        [
+          1.0,
+          5.0,
+          4.0
+        ],
+        [
+          9.0,
+          5.0,
+          4.0
+        ],
+        [
+          9.0,
+          5.0,
+          2.0
+        ]
+      ],
+      "failed_checks": [
+        "obstacle_clearance"
+      ]
+    },
+    {
+      "id": "c1_25",
+      "waypoints": [
+        [
+          1.0,
+          5.0,
+          2.0
+        ],
+        [
+          3.4,
+          2.4,
+          2.0
+        ],
+        [
+          3.4,
+          7.6,
+          2.0
+        ],
+        [
+          9.0,
+          5.0,
+          2.0
+        ]
+      ],
+      "failed_checks": [
+        "obstacle_clearance"
+      ]
+    },
+    {
+      "id": "c1_26",
+      "waypoints": [
+        [
+          1.0,
+          5.0,
+          2.0
+        ],
+        [
+          3.4,
+          2.4,
+          0.05
+        ],
+        [
+          3.4,
+          7.6,
+          0.05
+        ],
+        [
+          9.0,
+          5.0,
+          2.0
+        ]
+      ],
+      "failed_checks": [
+        "obstacle_clearance"
+      ]
+    }
+  ]
+}

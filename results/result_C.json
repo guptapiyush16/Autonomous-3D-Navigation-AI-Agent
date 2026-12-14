@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0",
+  "scene_id": "C",
+  "request": "Find three routes and recommend the shortest.",
+  "status": "infeasible",
+  "preference": "shortest",
+  "constraints_applied": {
+    "start": [
+      1.0,
+      5.0,
+      2.0
+    ],
+    "goal": [
+      9.0,
+      5.0,
+      2.0
+    ],
+    "max_altitude": 9.0,
+    "max_distance": 30.0,
+    "clearance": 0.5,
+    "obstacle_ids": [
+      "wall"
+    ]
+  },
+  "routes": [],
+  "recommended_route_id": null,
+  "attempts": 1,
+  "max_attempts": 12,
+  "explanation": "Infeasible. Obstacle wall inflated by the required 0.5 m clearance spans the full yz-cross-section of the bounds (inflated x range 3.500..6.500) and separates start x=1.0 from goal x=9.0; no continuous route can cross it. Agent rationale: The route planning was attempted with the shortest strategy, but a deterministic proof was found that no route can exist due to the wall obstacle spanning the full yz-cross-section of the bounds, separating the start and goal points. This proof was generated after 1 planning attempt.",
+  "shortfall": {
+    "kind": "proven",
+    "code": "WALL_SEPARATES_START_GOAL",
+    "reason": "Obstacle wall inflated by the required 0.5 m clearance spans the full yz-cross-section of the bounds (inflated x range 3.500..6.500) and separates start x=1.0 from goal x=9.0; no continuous route can cross it."
+  }
+}
